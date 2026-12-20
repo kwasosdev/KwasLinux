@@ -1,0 +1,29 @@
+#pragma once
+
+int cmd_dmesg(int argc, char** argv);
+int cmd_find(int argc, char** argv);
+int cmd_free(int argc, char** argv);
+int cmd_grep(int argc, char** argv);
+int cmd_halt(int argc, char** argv);
+int cmd_insmod(int argc, char** argv);
+int cmd_kill(int argc, char** argv);
+int cmd_lsmod(int argc, char** argv);
+int cmd_modprobe(int argc, char** argv);
+int cmd_mount(int argc, char** argv);
+int cmd_poweroff(int argc, char** argv);
+int cmd_ps(int argc, char** argv);
+int cmd_reboot(int argc, char** argv);
+int cmd_rmmod(int argc, char** argv);
+int cmd_shutdown(int argc, char** argv);
+int cmd_umount(int argc, char** argv);
+int cmd_uname(int argc, char** argv);
+int cmd_uptime(int argc, char** argv);
+int cmd_setfont(int argc, char** argv);
+int cmd_dhcp(int argc, char** argv);
+int cmd_ip(int argc, char** argv);
+int cmd_ping(int argc, char** argv);
+int cmd_cpio(int argc, char** argv);
+int cmd_depmod(int argc, char** argv);
+int cmd_curl(int argc, char** argv);
+int cmd_fetch(int argc, char** argv);
+int cmd_wget(int argc, char **argv);

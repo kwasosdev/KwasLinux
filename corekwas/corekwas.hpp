@@ -1,0 +1,31 @@
+#pragma once
+
+int cmd_cat(int argc, char** argv);
+int cmd_chmod(int argc, char** argv);
+int cmd_cp(int argc, char** argv);
+int cmd_echo(int argc, char** argv);
+int cmd_head(int argc, char** argv);
+int cmd_ln(int argc, char** argv);
+int cmd_ls(int argc, char** argv);
+int cmd_mkdir(int argc, char** argv);
+int cmd_mv(int argc, char** argv);
+int cmd_rm(int argc, char** argv);
+int cmd_rmdir(int argc, char** argv);
+int cmd_tail(int argc, char** argv);
+int cmd_touch(int argc, char** argv);
+int cmd_wc(int argc, char** argv);
+int cmd_basename(int argc, char** argv);
+int cmd_dirname(int argc, char** argv);
+int cmd_env(int argc, char** argv);
+int cmd_install(int argc, char** argv);
+int cmd_printf(int argc, char** argv);
+int cmd_cut(int argc, char** argv);
+int cmd_false(int argc, char** argv);
+int cmd_id(int argc, char** argv);
+int cmd_pwd(int argc, char** argv);
+int cmd_sleep(int argc, char** argv);
+int cmd_sort(int argc, char** argv);
+int cmd_test(int argc, char** argv);
+int cmd_tr(int argc, char** argv);
+int cmd_true(int argc, char** argv);
+int cmd_uniq(int argc, char** argv);

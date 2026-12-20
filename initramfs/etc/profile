@@ -1,0 +1,4 @@
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export USER=root
+export TERM=xterm-256color
