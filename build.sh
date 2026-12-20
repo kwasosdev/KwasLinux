@@ -398,6 +398,14 @@ build_iso() {
 
     [[ -f "$KERNEL" && -f "$INITRD" && -f "$ROOTFS_SFS" ]] || build
 
+    mkdir -p "$ISO_DIR/boot/grub/fonts"
+    for f in /usr/share/grub/unicode.pf2 /usr/lib/grub/unicode.pf2; do
+        if [[ -f "$f" ]]; then
+            cp "$f" "$ISO_DIR/boot/grub/fonts/unicode.pf2"
+            break
+        fi
+    done
+
     log_step "ISO" "preparing GRUB2 hybrid ISO layout"
     rm -rf "$ISO_DIR"
     mkdir -p "$ISO_DIR/boot/grub"
