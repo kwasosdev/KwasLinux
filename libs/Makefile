@@ -16,7 +16,7 @@ MUSL_TAR     := $(SRC_DIR)/musl-$(MUSL_VER).tar.gz
 MBEDTLS_TAR  := $(SRC_DIR)/mbedtls-$(MBEDTLS_VER).tar.bz2
 
 BINUTILS_URL := https://ftp.gnu.org/gnu/binutils/binutils-$(BINUTILS_VER).tar.xz
-GCC_URL      := https://ftp.gnu.org/gnu/gcc/gcc-$(GCC_VER).tar.xz
+GCC_URL      := https://ftp.gnu.org/gnu/gcc/gcc-$(GCC_VER)/gcc-$(GCC_VER).tar.xz
 MUSL_URL     := https://toolchains.bootlin.com/downloads/releases/sources/musl-$(MUSL_VER)/musl-$(MUSL_VER).tar.gz
 MBEDTLS_URL  := https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$(MBEDTLS_VER)/mbedtls-$(MBEDTLS_VER).tar.bz2
 
