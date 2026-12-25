@@ -16,3 +16,4 @@ rootfs.sfs
 vmlinuz-linux
 kwaslinux.iso
 initrd.gz
+.vscode/

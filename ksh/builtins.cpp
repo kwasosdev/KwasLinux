@@ -129,7 +129,8 @@ bool is_builtin(std::string_view cmd) noexcept {
            cmd == "exit" || cmd == "source" || cmd == "." ||
            cmd == "set" || cmd == "shift" || cmd == "true" ||
            cmd == "false" || cmd == ":" || cmd == "[" ||
-           cmd == "test" || cmd == "[[" || cmd == "local";
+           cmd == "test" || cmd == "[[" || cmd == "local" ||
+           cmd == "printf";
 }
 
 int run_builtin(const Command& cmd) {
@@ -296,7 +297,22 @@ int run_builtin(const Command& cmd) {
         std::fflush(stdout);
         return 0;
     }
-    return 1;
+
+    if (name == "printf") {
+        if (cmd.args.size() >= 2 && cmd.args[1] == "%s") {
+            for (size_t i = 2; i < cmd.args.size(); ++i) std::fputs(cmd.args[i].c_str(), stdout);
+            std::fflush(stdout);
+            return 0;
+        }
+        if (cmd.args.size() >= 2 && cmd.args[1] == "%s\\n") {
+            for (size_t i = 2; i < cmd.args.size(); ++i) std::printf("%s\n", cmd.args[i].c_str());
+            std::fflush(stdout);
+            return 0;
+        }
+        return 1;
+    }
+
+    return 0;
 }
 
 } // namespace ksh

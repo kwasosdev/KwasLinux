@@ -51,13 +51,12 @@ is_native_kwaslinux() {
 }
 
 has_cmd() {
-    local found=1
     for d in /usr/bin /bin /usr/sbin /sbin /usr/local/bin; do
         if [ -x "$d/$1" ]; then
-            found=0
+            return 0
         fi
     done
-    [ "$found" -eq 0 ]
+    return 1
 }
 
 need_cmd() {
