@@ -161,3 +161,6 @@ Base system configuration files are located in `initramfs/etc/`:
 * `profile` — sets default user session environment variables (`PATH`, `HOME`, `TERM=linux`, `PS1`, `EDITOR=kvi`).
 * `hosts` — maps `localhost` and `kwaslinux` to `127.0.0.1`.
 * `resolv.conf` — default DNS resolvers (`1.1.1.1`, `8.8.8.8`; automatically updated by `dhcp` when acquiring a lease).
+
+
+See our Wiki at https://os.kwaslinux.netcraze.pro/
