@@ -46,27 +46,16 @@ die() {
     exit 1
 }
 
-is_native_kwaslinux() {
-    [[ -f /lib/ld-musl-x86_64.so.1 && -x /usr/bin/g++ && ! -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]]
-}
-
-has_cmd() {
-    for d in /usr/bin /bin /usr/sbin /sbin /usr/local/bin; do
-        if [ -x "$d/$1" ]; then
-            return 0
-        fi
-    done
-    return 1
-}
-
 need_cmd() {
-    has_cmd "$1" || die "missing dependency: $1"
+    [ -x "/usr/bin/$1" ] || [ -x "/bin/$1" ] || [ -x "/usr/sbin/$1" ] || [ -x "/sbin/$1" ] || die "missing dependency: $1"
 }
 
 check_deps() {
     local missing=""
     for c in wget tar make gcc g++ cpio gzip mksquashfs; do
-        has_cmd "$c" || missing="$missing $c"
+        if [ ! -x "/usr/bin/$c" ] && [ ! -x "/bin/$c" ] && [ ! -x "/usr/sbin/$c" ] && [ ! -x "/sbin/$c" ]; then
+            missing="$missing $c"
+        fi
     done
     if [ -n "$missing" ]; then
         die "missing dependencies:$missing"
@@ -76,11 +65,18 @@ check_deps() {
     fi
 }
 
+is_native_kwaslinux() {
+    if [ -f /lib/ld-musl-x86_64.so.1 ] && [ -x /usr/bin/g++ ] && [ ! -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]; then
+        return 0
+    fi
+    return 1
+}
+
 setup_toolchain() {
-    if [[ -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]]; then
+    if [ -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]; then
         export CXX="$SYSROOT/bin/x86_64-linux-musl-g++"
         export STRIP="$SYSROOT/bin/x86_64-linux-musl-strip"
-    elif is_native_kwaslinux; then
+    elif [ -x /usr/bin/g++ ] && [ -f /lib/ld-musl-x86_64.so.1 ]; then
         export CXX="/usr/bin/g++"
         export STRIP="/usr/bin/strip"
     else
