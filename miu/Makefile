@@ -24,10 +24,6 @@ export PATH := $(SYSROOT)/bin:$(PATH)
 export gcc_cv_sys_sdt_h=no
 export glibcxx_cv_sys_sdt_h=no
 
-# Build-инструменты (gengtype, fixincludes) компилируются хост-GCC (Arch GCC 16,
-# default gnu++20). -std=gnu++17 страхует от char8_t-проблемы, если попадётся C++.
-# Host-код (cc1plus, libcody) компилируется musl-g++ (GCC 14, default gnu++17),
-# там проблемы нет — CXXFLAGS не трогаем.
 MIU_BUILD_CXXFLAGS := -O2 -std=gnu++17
 
 define KBUILD_FMT
@@ -111,7 +107,7 @@ $(MAKE_STAMP): $(MAKE_TAR)
 	@touch $@
 	@printf "  %-7s %s\n" "READY" "miu/make-$(MAKE_VER)"
 
-# 3. Нативный GCC / G++ (с очисткой плагинов, python-скриптов и тяжелых .a)
+# 3. Нативный GCC / G++
 $(GCC_STAMP): $(GCC_TAR)
 	@rm -rf $(BUILD_DIR)/gcc-build $(BUILD_DIR)/gcc-$(GCC_VER) $(OUT_DIR)/.gcc-*.done
 	@mkdir -p $(BUILD_DIR)/gcc-build $(OUT_DIR)/usr/include $(OUT_DIR)/usr/lib $(OUT_DIR)/usr/bin
