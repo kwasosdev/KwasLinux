@@ -33,7 +33,7 @@ ROOTFS_SFS="$ROOT_DIR/rootfs.sfs"
 ISO_DIR="$BUILD_DIR/iso"
 ISO_IMG="$ROOT_DIR/kwaslinux.iso"
 
-COREKWAS_CMDS="[ basename cat chmod cp cut dirname echo env false head id install ln ls mkdir mv printf pwd rm rmdir sleep sort tail test touch tr true uniq wc"
+COREKWAS_CMDS="[ basename cat chmod cp cut dirname du echo env false head id install ln ls mkdir mktemp mv nproc printf pwd rm rmdir sleep sort tail test touch tr true uniq wc which"
 
 KWASUTIL_CMDS="dhcp dmesg find free grep halt insmod ip kill lsmod modprobe mount ping poweroff ps reboot rmmod setfont shutdown umount uname uptime cpio depmod curl fetch wget"
 
