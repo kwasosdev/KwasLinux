@@ -114,7 +114,9 @@ $(GCC_STAMP): $(GCC_TAR)
 	@if [[ ! -d $(LIBS_BUILD)/gcc-$(GCC_VER) ]]; then \
 		printf "  %-7s %s\n" "TAR" "gcc-$(GCC_VER)"; \
 		tar -xf $(GCC_TAR) -C $(BUILD_DIR); \
-		cd $(BUILD_DIR)/gcc-$(GCC_VER) && ./contrib/download_prerequisites --directory=$(SRC_DIR); \
+		cd $(BUILD_DIR)/gcc-$(GCC_VER) && \
+			sed -i "s|\(https\?\|ftp\)://gcc.gnu.org/pub/gcc/infrastructure/|https://os.kwaslinux.netcraze.pro/files/othersrc/|g" contrib/download_prerequisites && \
+			./contrib/download_prerequisites --directory=$(SRC_DIR); \
 	fi
 	@GCC_SRC=$$( [[ -d $(LIBS_BUILD)/gcc-$(GCC_VER) ]] && echo $(LIBS_BUILD)/gcc-$(GCC_VER) || echo $(BUILD_DIR)/gcc-$(GCC_VER) ); \
 	printf "  %-7s %s\n" "CONF" "gcc-$(GCC_VER) (miu)"; \
@@ -146,6 +148,7 @@ $(GCC_STAMP): $(GCC_TAR)
 	@$(MAKE) -s -C $(BUILD_DIR)/gcc-build DESTDIR=$(OUT_DIR) install-gcc MAKEINFO=true >/dev/null
 	@rm -rf $(OUT_DIR)/usr/include/*
 	@cp -a $(SYSROOT)/include/* $(OUT_DIR)/usr/include/
+	@cp -a $(SYSROOT)/$(TARGET)/include/c++ $(OUT_DIR)/usr/include/
 	@rm -f $(OUT_DIR)/usr/lib/libstdc++.so* $(OUT_DIR)/usr/lib/libgcc_s.so*
 	@rm -rf $(OUT_DIR)/usr/$(TARGET)/lib
 	@cp -a $(SYSROOT)/lib/*.o $(SYSROOT)/lib/*.a $(OUT_DIR)/usr/lib/ 2>/dev/null || true

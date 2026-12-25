@@ -19,7 +19,7 @@ FIRMWARE_VER="20261124"
 QEMU_MEM="512"
 
 LINUX_TAR="$SRC_DIR/linux-$LINUX_VER.tar.xz"
-LINUX_URL="https://www.kernel.org/pub/linux/kernel/v${MAIN_LINUX_VER}.x/linux-${LINUX_VER}.tar.xz"
+LINUX_URL="https://os.kwaslinux.netcraze.pro/files/othersrc/linux-${LINUX_VER}.tar.xz"
 LINUX_BUILD="$ROOT_DIR/linux/linux-$LINUX_VER"
 FIRMWARE_DIR="$SRC_DIR/linux-firmware"
 FIRMWARE_URL="https://www.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
@@ -33,13 +33,9 @@ ROOTFS_SFS="$ROOT_DIR/rootfs.sfs"
 ISO_DIR="$BUILD_DIR/iso"
 ISO_IMG="$ROOT_DIR/kwaslinux.iso"
 
-COREKWAS_CMDS=(
-    "[" basename cat chmod cp cut dirname echo env false head id install ln ls mkdir mv printf pwd rm rmdir sleep sort tail test touch tr true uniq wc
-)
+COREKWAS_CMDS="[ basename cat chmod cp cut dirname echo env false head id install ln ls mkdir mv printf pwd rm rmdir sleep sort tail test touch tr true uniq wc"
 
-KWASUTIL_CMDS=(
-    dhcp dmesg find free grep halt insmod ip kill lsmod modprobe mount ping poweroff ps reboot rmmod setfont shutdown umount uname uptime basename dirname env install printf cpio depmod curl fetch wget
-)
+KWASUTIL_CMDS="dhcp dmesg find free grep halt insmod ip kill lsmod modprobe mount ping poweroff ps reboot rmmod setfont shutdown umount uname uptime cpio depmod curl fetch wget"
 
 log_step() {
     printf "  %-7s %s\n" "$1" "$2"
@@ -54,16 +50,32 @@ need_cmd() {
     command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
 }
 
+is_native_kwaslinux() {
+    [[ -f /lib/ld-musl-x86_64.so.1 && -x /usr/bin/g++ && ! -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]]
+}
+
 check_deps() {
-    local missing=()
-    for c in wget tar make gcc g++ cpio gzip mksquashfs qemu-system-x86_64; do
-        command -v "$c" >/dev/null 2>&1 || missing+=("$c")
+    local missing=""
+    for c in wget tar make gcc g++ cpio gzip mksquashfs; do
+        command -v "$c" >/dev/null 2>&1 || missing="$missing $c"
     done
-    if (( ${#missing[@]} )); then
-        die "missing dependencies: ${missing[*]}"
+    if [ -n "$missing" ]; then
+        die "missing dependencies:$missing"
     fi
     if ! mksquashfs -help-comp ALL 2>&1 | grep -qw zstd; then
         die "mksquashfs built without zstd support (install squashfs-tools >= 4.4)"
+    fi
+}
+
+setup_toolchain() {
+    if [[ -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]]; then
+        export CXX="$SYSROOT/bin/x86_64-linux-musl-g++"
+        export STRIP="$SYSROOT/bin/x86_64-linux-musl-strip"
+    elif is_native_kwaslinux; then
+        export CXX="/usr/bin/g++"
+        export STRIP="/usr/bin/strip"
+    else
+        die "musl C++ compiler not found — run './build.sh libs'"
     fi
 }
 
@@ -87,6 +99,9 @@ clean() {
 }
 
 ensure_libs() {
+    if is_native_kwaslinux; then
+        return 0
+    fi
     if [[ -x "$SYSROOT/bin/x86_64-linux-musl-g++" && -f "$SYSROOT/lib/libc.so" && -f "$SYSROOT/lib/libmbedtls.a" ]]; then
         return 0
     fi
@@ -95,6 +110,9 @@ ensure_libs() {
 }
 
 ensure_miu() {
+    if is_native_kwaslinux; then
+        return 0
+    fi
     if [[ -x "$MIU_DIR/usr/bin/gcc" && -x "$MIU_DIR/usr/bin/make" && -x "$MIU_DIR/usr/bin/ld" ]]; then
         return 0
     fi
@@ -103,7 +121,10 @@ ensure_miu() {
 }
 
 ensure_tools() {
-    if [[ -x "$TOOLS_DIR/usr/bin/tar" && -x "$TOOLS_DIR/usr/bin/bc" && -x "$TOOLS_DIR/usr/bin/bison" && -x "$TOOLS_DIR/usr/bin/mksquashfs" ]]; then
+    if is_native_kwaslinux; then
+        return 0
+    fi
+    if [[ -x "$TOOLS_DIR/usr/bin/tar" && -x "$TOOLS_DIR/usr/bin/bc" && -x "$TOOLS_DIR/usr/bin/bison" && -x "$TOOLS_DIR/usr/bin/mksquashfs" && -x "$TOOLS_DIR/usr/bin/xorriso" && -x "$TOOLS_DIR/usr/bin/grub-mkrescue" ]]; then
         return 0
     fi
     need_cmd make
@@ -111,6 +132,9 @@ ensure_tools() {
 }
 
 ensure_kernel_headers() {
+    if is_native_kwaslinux && [[ -f "/usr/include/linux/reboot.h" ]]; then
+        return 0
+    fi
     if [[ ! -f "$SYSROOT/include/linux/reboot.h" ]]; then
         [[ -d "$LINUX_BUILD" ]] || die "kernel sources not unpacked; run './build.sh kernel' first"
         log_step "HDRS" "linux-$LINUX_VER (UAPI)"
@@ -151,10 +175,7 @@ build_kernel() {
 }
 
 build_userland() {
-    export CXX="$SYSROOT/bin/x86_64-linux-musl-g++"
-    export STRIP="$SYSROOT/bin/x86_64-linux-musl-strip"
-    [[ -x "$CXX" ]] || die "musl toolchain missing at $CXX — run './build.sh libs'"
-    [[ -x "$STRIP" ]] || die "musl strip missing at $STRIP — run './build.sh libs'"
+    setup_toolchain
 
     local j="-j$(nproc)"
     make -s -C "$ROOT_DIR/kwasinit"  BUILD_DIR="$BUILD_DIR/kwasinit"  $j
@@ -175,7 +196,9 @@ require_userland() {
     do
         [[ -f "$b" ]] || die "missing binary: $b — run './build.sh build'"
     done
-    [[ -d "$MIU_DIR/usr" ]] || die "missing $MIU_DIR/usr — run './build.sh miu'"
+    if ! is_native_kwaslinux; then
+        [[ -d "$MIU_DIR/usr" ]] || die "missing $MIU_DIR/usr — run './build.sh miu'"
+    fi
 }
 
 install_kernel_modules_and_fw() {
@@ -193,9 +216,13 @@ install_kernel_modules_and_fw() {
             INSTALL_MOD_STRIP=1 \
             modules_install
         rm -f "$INITRAMFS/lib/modules/$krel/build" "$INITRAMFS/lib/modules/$krel/source"
+    elif is_native_kwaslinux && [[ -d "/lib/modules/$krel" ]]; then
+        log_step "MODS" "copying running kernel modules ($krel)"
+        mkdir -p "$INITRAMFS/lib/modules"
+        cp -a "/lib/modules/$krel" "$INITRAMFS/lib/modules/"
     fi
 
-    if [[ -d "$BUILD_DIR/nvidia-ko" ]] && compgen -G "$BUILD_DIR/nvidia-ko/*.ko" >/dev/null; then
+    if [ -d "$BUILD_DIR/nvidia-ko" ] && ls "$BUILD_DIR/nvidia-ko/"*.ko >/dev/null 2>&1; then
         log_step "NVIDIA" "installing external kernel modules"
         mkdir -p "$INITRAMFS/lib/modules/$krel/extra"
         cp -a "$BUILD_DIR/nvidia-ko/"*.ko "$INITRAMFS/lib/modules/$krel/extra/"
@@ -208,6 +235,10 @@ install_kernel_modules_and_fw() {
         log_step "FW" "copying firmware"
         mkdir -p "$INITRAMFS/lib/firmware"
         cp -a "$FIRMWARE_DIR/"* "$INITRAMFS/lib/firmware/" 2>/dev/null || true
+    elif is_native_kwaslinux && [[ -d "/lib/firmware" ]]; then
+        log_step "FW" "copying system firmware"
+        mkdir -p "$INITRAMFS/lib/firmware"
+        cp -a /lib/firmware/* "$INITRAMFS/lib/firmware/" 2>/dev/null || true
     fi
 
     if [[ -d "$FIRMWARE_DIR/intel/iwlwifi" ]]; then
@@ -218,9 +249,8 @@ install_kernel_modules_and_fw() {
 }
 
 pack_images() {
+    setup_toolchain
     require_userland
-
-    export STRIP="$SYSROOT/bin/x86_64-linux-musl-strip"
 
     # 1. Полное дерево системы (для rootfs.sfs) в схеме usr-merge
     rm -rf "$INITRAMFS/bin" "$INITRAMFS/sbin" "$INITRAMFS/usr" "$INITRAMFS/lib" "$INITRAMFS/init"
@@ -229,18 +259,33 @@ pack_images() {
     ln -sfn usr/sbin "$INITRAMFS/sbin"
 
     log_step "INSTALL" "initramfs/lib (musl + libstdc++ + libgcc_s)"
-    cp -a "$SYSROOT/lib/libc.so" "$INITRAMFS/lib/"
+    if [[ -f "$SYSROOT/lib/libc.so" ]]; then
+        cp -a "$SYSROOT/lib/libc.so" "$INITRAMFS/lib/"
+        find "$SYSROOT" \( -name 'libstdc++.so*' -o -name 'libgcc_s.so*' \) \
+            -exec cp -a {} "$INITRAMFS/lib/" \;
+    else
+        cp -a /lib/libc.so "$INITRAMFS/lib/"
+        cp -a /lib/libstdc++.so* /lib/libgcc_s.so* "$INITRAMFS/lib/" 2>/dev/null || true
+    fi
     ln -sf libc.so "$INITRAMFS/lib/ld-musl-x86_64.so.1"
-    find "$SYSROOT" \( -name 'libstdc++.so*' -o -name 'libgcc_s.so*' \) \
-        -exec cp -a {} "$INITRAMFS/lib/" \;
     find -L "$INITRAMFS/lib" -maxdepth 1 -type f \
         \( -name 'libstdc++.so*' -o -name 'libgcc_s.so*' \) \
         -exec "$STRIP" --strip-unneeded {} + 2>/dev/null || true
 
     install_kernel_modules_and_fw
 
-    log_step "INSTALL" "initramfs/usr (miu: gcc + g++ + binutils + make)"
-    cp -a "$MIU_DIR/usr/"* "$INITRAMFS/usr/"
+    if [[ -d "$MIU_DIR/usr" ]]; then
+        log_step "INSTALL" "initramfs/usr (miu: gcc + g++ + binutils + make)"
+        cp -a "$MIU_DIR/usr/"* "$INITRAMFS/usr/"
+    elif is_native_kwaslinux; then
+        log_step "INSTALL" "initramfs/usr (copying native toolchain & tools from /usr)"
+        cp -a /usr/* "$INITRAMFS/usr/"
+    fi
+
+    if [[ -d "$TOOLS_DIR/usr" ]]; then
+        log_step "INSTALL" "initramfs/usr (tools: tar, gzip, xz, zstd, sed, gawk, diff, patch)"
+        cp -a "$TOOLS_DIR/usr/"* "$INITRAMFS/usr/"
+    fi
 
     log_step "INSTALL" "initramfs/usr/sbin/init (+ /init symlink)"
     install -m 0755 "$BUILD_DIR/kwasinit/init" "$INITRAMFS/usr/sbin/init"
@@ -250,31 +295,34 @@ pack_images() {
     install -m 0755 "$BUILD_DIR/ksh/ksh" "$INITRAMFS/usr/bin/ksh"
     ln -sf ksh "$INITRAMFS/usr/bin/sh"
 
+    log_step "INSTALL" "initramfs/usr/bin/ksh (+ sh, bash symlinks)"
+    install -m 0755 "$BUILD_DIR/ksh/ksh" "$INITRAMFS/usr/bin/ksh"
+    ln -sf ksh "$INITRAMFS/usr/bin/sh"
+    ln -sf ksh "$INITRAMFS/usr/bin/bash"
+
     log_step "INSTALL" "initramfs/usr/bin/kvi (+ vi symlink)"
     install -m 0755 "$BUILD_DIR/kvi/kvi" "$INITRAMFS/usr/bin/kvi"
     ln -sf kvi "$INITRAMFS/usr/bin/vi"
 
-    log_step "INSTALL" "initramfs/usr/bin/corekwas (+${#COREKWAS_CMDS[@]} applets)"
+    set -- $COREKWAS_CMDS
+    log_step "INSTALL" "initramfs/usr/bin/corekwas (+$# applets)"
     install -m 0755 "$BUILD_DIR/corekwas/corekwas" "$INITRAMFS/usr/bin/corekwas"
-    for cmd in "${COREKWAS_CMDS[@]}"; do
+    for cmd in $COREKWAS_CMDS; do
         ln -sf corekwas "$INITRAMFS/usr/bin/$cmd"
     done
 
-    log_step "INSTALL" "initramfs/usr/bin/kwasutil (+${#KWASUTIL_CMDS[@]} applets)"
+    set -- $KWASUTIL_CMDS
+    log_step "INSTALL" "initramfs/usr/bin/kwasutil (+$# applets)"
     install -m 0755 "$BUILD_DIR/kwasutil/kwasutil" "$INITRAMFS/usr/bin/kwasutil"
-    for cmd in "${KWASUTIL_CMDS[@]}"; do
+    for cmd in $KWASUTIL_CMDS; do
         ln -sf kwasutil "$INITRAMFS/usr/bin/$cmd"
     done
 
-    if [[ -d "$CONFIGS_DIR/fonts" ]] && compgen -G "$CONFIGS_DIR/fonts/*.psf" >/dev/null; then
+    if [ -d "$CONFIGS_DIR/fonts" ] && ls "$CONFIGS_DIR/fonts/"*.psf >/dev/null 2>&1; then
+
         log_step "INSTALL" "initramfs/usr/share/consolefonts"
         mkdir -p "$INITRAMFS/usr/share/consolefonts"
         cp -a "$CONFIGS_DIR/fonts/"*.psf "$INITRAMFS/usr/share/consolefonts/"
-    fi
-
-    if [[ -d "$TOOLS_DIR/usr" ]]; then
-        log_step "INSTALL" "initramfs/usr (tools: tar, gzip, xz, zstd, sed, gawk, diff, patch)"
-        cp -a "$TOOLS_DIR/usr/"* "$INITRAMFS/usr/"
     fi
 
     # 2. SquashFS
@@ -313,11 +361,10 @@ build() {
 }
 
 rebuild_component() {
+    setup_toolchain
     local name="$1"
     ensure_libs
     ensure_miu
-    export CXX="$SYSROOT/bin/x86_64-linux-musl-g++"
-    export STRIP="$SYSROOT/bin/x86_64-linux-musl-strip"
 
     make -s -C "$ROOT_DIR/$name" BUILD_DIR="$BUILD_DIR/$name" -j"$(nproc)"
     pack_images
@@ -399,7 +446,10 @@ build_iso() {
 
     [[ -f "$KERNEL" && -f "$INITRD" && -f "$ROOTFS_SFS" ]] || build
 
+    log_step "ISO" "preparing GRUB2 hybrid ISO layout"
+    rm -rf "$ISO_DIR"
     mkdir -p "$ISO_DIR/boot/grub/fonts"
+
     for f in /usr/share/grub/unicode.pf2 /usr/lib/grub/unicode.pf2; do
         if [[ -f "$f" ]]; then
             cp "$f" "$ISO_DIR/boot/grub/fonts/unicode.pf2"
@@ -407,14 +457,9 @@ build_iso() {
         fi
     done
 
-    log_step "ISO" "preparing GRUB2 hybrid ISO layout"
-    rm -rf "$ISO_DIR"
-    mkdir -p "$ISO_DIR/boot/grub"
-
     cp "$KERNEL" "$ISO_DIR/boot/vmlinuz-linux"
     cp "$INITRD" "$ISO_DIR/boot/initrd.gz"
     cp "$ROOTFS_SFS" "$ISO_DIR/rootfs.sfs"
-
     cp "$CONFIGS_DIR/grub.cfg" "$ISO_DIR/boot/grub"
 
     log_step "XORRISO" "building kwaslinux.iso"
@@ -425,6 +470,7 @@ build_iso() {
 }
 
 run_qemu() {
+    need_cmd qemu-system-x86_64
     local append="$1"
     local mem="${KWAS_QEMU_MEM:-1024}"
     [[ -f "$KERNEL" && -f "$INITRD" && -f "$ROOTFS_SFS" ]] || build
@@ -436,7 +482,7 @@ run_qemu() {
             -initrd "$INITRD" \
             -drive file="$ROOTFS_SFS",format=raw,if=virtio,readonly=on \
             -append "$append" \
-            "${@:2}"
+            shift
     else
         qemu-system-x86_64 \
             -m "$mem" \
@@ -449,11 +495,12 @@ run_qemu() {
             -drive file="$ROOTFS_SFS",format=raw,if=virtio,readonly=on \
             -append "$append" \
             -nic user,model=virtio-net-pci \
-            "${@:2}"
+            shift
     fi
 }
 
 run_iso() {
+    need_cmd qemu-system-x86_64
     local mem="${KWAS_QEMU_MEM:-1024}"
     [[ -f "$ISO_IMG" ]] || build_iso
     qemu-system-x86_64 \
@@ -467,6 +514,22 @@ run_iso() {
         "$@"
 }
 
+run_iso_kvm() {
+    need_cmd qemu-system-x86_64
+    local mem="${KWAS_QEMU_MEM:-1024}"
+    [[ -f "$ISO_IMG" ]] || build_iso
+    qemu-system-x86_64 \
+        -enable-kvm \
+        -smp "$(nproc)" \
+        -m "$mem" \
+        -cpu host \
+        -vga none \
+        -device virtio-vga,xres=1280,yres=720 \
+        -cdrom "$ISO_IMG" \
+        -boot d \
+        -nic user,model=virtio-net-pci \
+        "$@"
+}
 
 case "${1:-build}" in
     build)
@@ -540,9 +603,12 @@ case "${1:-build}" in
     run-iso)
         run_iso
         ;;
+    run-iso-kvm)
+        run_iso_kvm
+        ;;
     *)
         cat <<EOF
-Usage: $0 {build|kernel|firmware|nvidia|libs|miu|tools|miugcc|miug++|miumake|miubinutils|kwasinit|ksh|kvi|corekwas|kwasutil|pack|run|run-gui|clean}
+Usage: $0 {build|kernel|firmware|nvidia|libs|miu|tools|miugcc|miug++|miumake|miubinutils|kwasinit|ksh|kvi|corekwas|kwasutil|pack|run|run-gui|iso|run-iso|run-iso-kvm|clean}
 
 Env:
   KWAS_QEMU_MEM  memory for QEMU in MB (default: 512)

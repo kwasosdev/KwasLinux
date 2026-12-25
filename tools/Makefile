@@ -26,6 +26,8 @@ PERL_CROSS_VER := 1.6.1
 ELFUTILS_VER := 0.191
 SQFS_VER     := 4.6.1
 ARGP_VER     := 1.3
+XORRISO_VER   := 1.5.6.pl02
+GRUB_VER      := 2.12
 
 ZLIB_TAR      := $(SRC_DIR)/zlib-$(ZLIB_VER).tar.gz
 XZ_TAR        := $(SRC_DIR)/xz-$(XZ_VER).tar.xz
@@ -45,25 +47,29 @@ PERL_CROSS_TAR := $(SRC_DIR)/perl-cross-$(PERL_CROSS_VER).tar.gz
 ELFUTILS_TAR  := $(SRC_DIR)/elfutils-$(ELFUTILS_VER).tar.bz2
 SQFS_TAR      := $(SRC_DIR)/squashfs-tools-$(SQFS_VER).tar.gz
 ARGP_TAR      := $(SRC_DIR)/argp-standalone-$(ARGP_VER).tar.gz
+XORRISO_TAR   := $(SRC_DIR)/xorriso-$(XORRISO_VER).tar.gz
+GRUB_TAR      := $(SRC_DIR)/grub-$(GRUB_VER).tar.xz
 
-ZLIB_URL      := https://zlib.net/fossils/zlib-$(ZLIB_VER).tar.gz
-XZ_URL        := https://github.com/tukaani-project/xz/releases/download/v$(XZ_VER)/xz-$(XZ_VER).tar.xz
-ZSTD_URL      := https://github.com/meta/zstd/releases/download/v$(ZSTD_VER)/zstd-$(ZSTD_VER).tar.gz
-GZIP_URL      := https://ftp.gnu.org/gnu/gzip/gzip-$(GZIP_VER).tar.xz
-TAR_URL       := https://ftp.gnu.org/gnu/tar/tar-$(TAR_VER).tar.xz
-SED_URL       := https://ftp.gnu.org/gnu/sed/sed-$(SED_VER).tar.xz
-GAWK_URL      := https://ftp.gnu.org/gnu/gawk/gawk-$(GAWK_VER).tar.xz
-DIFFUTILS_URL := https://ftp.gnu.org/gnu/diffutils/diffutils-$(DIFFUTILS_VER).tar.xz
-PATCH_URL     := https://ftp.gnu.org/gnu/patch/patch-$(PATCH_VER).tar.xz
-BC_URL        := https://github.com/gavinhoward/bc/releases/download/$(BC_VER)/bc-$(BC_VER).tar.xz
-M4_URL        := https://ftp.gnu.org/gnu/m4/m4-$(M4_VER).tar.xz
-FLEX_URL      := https://github.com/westes/flex/releases/download/v$(FLEX_VER)/flex-$(FLEX_VER).tar.gz
-BISON_URL     := https://ftp.gnu.org/gnu/bison/bison-$(BISON_VER).tar.xz
-PERL_URL      := https://www.cpan.org/src/$(PERL_MAINV).0/perl-$(PERL_VER).tar.gz
-PERL_CROSS_URL:= https://github.com/arsv/perl-cross/releases/download/$(PERL_CROSS_VER)/perl-cross-$(PERL_CROSS_VER).tar.gz
-ELFUTILS_URL  := https://gcc.gnu.org/pub/elfutils/$(ELFUTILS_VER)/elfutils-$(ELFUTILS_VER).tar.bz2
-SQFS_URL      := https://github.com/plougher/squashfs-tools/releases/download/$(SQFS_VER)/squashfs-tools-$(SQFS_VER).tar.gz
-ARGP_URL      := https://www.lysator.liu.se/~nisse/misc/argp-standalone-$(ARGP_VER).tar.gz
+ZLIB_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/zlib-$(ZLIB_VER).tar.gz
+XZ_URL        := https://os.kwaslinux.netcraze.pro/files/othersrc/xz-$(XZ_VER).tar.xz
+ZSTD_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/zstd-$(ZSTD_VER).tar.gz
+GZIP_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/gzip-$(GZIP_VER).tar.xz
+TAR_URL       := https://os.kwaslinux.netcraze.pro/files/othersrc/tar-$(TAR_VER).tar.xz
+SED_URL       := https://os.kwaslinux.netcraze.pro/files/othersrc/sed-$(SED_VER).tar.xz
+GAWK_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/gawk-$(GAWK_VER).tar.xz
+DIFFUTILS_URL := https://os.kwaslinux.netcraze.pro/files/othersrc/diffutils-$(DIFFUTILS_VER).tar.xz
+PATCH_URL     := https://os.kwaslinux.netcraze.pro/files/othersrc/patch-$(PATCH_VER).tar.xz
+BC_URL        := https://os.kwaslinux.netcraze.pro/files/othersrc/bc-$(BC_VER).tar.xz
+M4_URL        := https://os.kwaslinux.netcraze.pro/files/othersrc/m4-$(M4_VER).tar.xz
+FLEX_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/flex-$(FLEX_VER).tar.gz
+BISON_URL     := https://os.kwaslinux.netcraze.pro/files/othersrc/bison-$(BISON_VER).tar.xz
+PERL_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/perl-$(PERL_VER).tar.gz
+PERL_CROSS_URL:= https://os.kwaslinux.netcraze.pro/files/othersrc/perl-cross-$(PERL_CROSS_VER).tar.gz
+ELFUTILS_URL  := https://os.kwaslinux.netcraze.pro/files/othersrc/elfutils-$(ELFUTILS_VER).tar.bz2
+SQFS_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/squashfs-tools-$(SQFS_VER).tar.gz
+ARGP_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/argp-standalone-$(ARGP_VER).tar.gz
+XORRISO_URL   := https://os.kwaslinux.netcraze.pro/files/othersrc/xorriso-$(XORRISO_VER).tar.gz
+GRUB_URL      := https://os.kwaslinux.netcraze.pro/files/othersrc/grub-$(GRUB_VER).tar.xz
 
 ZLIB_DONE      := $(OUT_DIR)/.zlib-$(ZLIB_VER).done
 XZ_DONE        := $(OUT_DIR)/.xz-$(XZ_VER).done
@@ -82,6 +88,8 @@ PERL_DONE      := $(OUT_DIR)/.perl-$(PERL_VER).done
 ELFUTILS_DONE  := $(OUT_DIR)/.elfutils-$(ELFUTILS_VER).done
 SQFS_DONE      := $(OUT_DIR)/.squashfs-tools-$(SQFS_VER).done
 ARGP_DONE      := $(OUT_DIR)/.argp-$(ARGP_VER).done
+XORRISO_DONE   := $(OUT_DIR)/.xorriso-$(XORRISO_VER).done
+GRUB_DONE      := $(OUT_DIR)/.grub-$(GRUB_VER).done
 
 export PATH := $(SYSROOT)/bin:$(PATH)
 
@@ -104,7 +112,8 @@ endef
 all: $(ZLIB_DONE) $(XZ_DONE) $(ZSTD_DONE) $(GZIP_DONE) $(TAR_DONE) \
      $(SED_DONE) $(GAWK_DONE) $(DIFFUTILS_DONE) $(PATCH_DONE) \
      $(BC_DONE) $(M4_DONE) $(FLEX_DONE) $(BISON_DONE) \
-     $(PERL_DONE) $(ELFUTILS_DONE) $(SQFS_DONE)
+     $(PERL_DONE) $(ELFUTILS_DONE) $(SQFS_DONE) \
+     $(XORRISO_DONE) $(GRUB_DONE)
 
 	@find $(OUT_DIR)/usr/bin -type f -exec $(TARGET)-strip {} + 2>/dev/null || true
 	@rm -rf $(OUT_DIR)/usr/share/info $(OUT_DIR)/usr/share/man $(OUT_DIR)/usr/share/doc $(OUT_DIR)/usr/share/locale
@@ -128,6 +137,8 @@ $(eval $(call DOWNLOAD_RULE,$(ELFUTILS_TAR),$(ELFUTILS_URL)))
 $(eval $(call DOWNLOAD_RULE,$(SQFS_TAR),$(SQFS_URL)))
 $(eval $(call DOWNLOAD_RULE,$(PERL_CROSS_TAR),$(PERL_CROSS_URL)))
 $(eval $(call DOWNLOAD_RULE,$(ARGP_TAR),$(ARGP_URL)))
+$(eval $(call DOWNLOAD_RULE,$(XORRISO_TAR),$(XORRISO_URL)))
+$(eval $(call DOWNLOAD_RULE,$(GRUB_TAR),$(GRUB_URL)))
 
 $(ZLIB_DONE): $(ZLIB_TAR)
 	@rm -rf $(BUILD_DIR)/zlib-$(ZLIB_VER)
@@ -393,6 +404,46 @@ $(SQFS_DONE): $(SQFS_TAR) $(ZLIB_DONE) $(XZ_DONE) $(ZSTD_DONE)
 		INSTALL_MANPAGES_DIR=$(OUT_DIR)/usr/share/man/man1 \
 		install >/dev/null
 	@rm -rf $(BUILD_DIR)/squashfs-tools-$(SQFS_VER)
+	@touch $@
+
+$(XORRISO_DONE): $(XORRISO_TAR)
+	@rm -rf $(BUILD_DIR)/xorriso-1.5.6
+	@mkdir -p $(BUILD_DIR) $(OUT_DIR)/usr/bin
+	@printf "  %-7s %s\n" "TAR" "xorriso-$(XORRISO_VER)"
+	@tar -xf $(XORRISO_TAR) -C $(BUILD_DIR)
+	@printf "  %-7s %s\n" "MAKE" "xorriso-$(XORRISO_VER)"
+	@cd $(BUILD_DIR)/xorriso-1.5.6 && ./configure \
+		--host=$(TARGET) --prefix=/usr --disable-shared $(CROSS_ENV) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/xorriso-1.5.6 -j$(NPROC) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/xorriso-1.5.6 DESTDIR=$(OUT_DIR) install >/dev/null
+	@rm -rf $(BUILD_DIR)/xorriso-1.5.6
+	@touch $@
+
+$(GRUB_DONE): $(GRUB_TAR) $(FLEX_DONE) $(BISON_DONE)
+	@rm -rf $(BUILD_DIR)/grub-$(GRUB_VER) $(BUILD_DIR)/grub-pc $(BUILD_DIR)/grub-efi
+	@mkdir -p $(BUILD_DIR)/grub-pc $(BUILD_DIR)/grub-efi $(OUT_DIR)
+	@printf "  %-7s %s\n" "TAR" "grub-$(GRUB_VER)"
+	@tar -xf $(GRUB_TAR) -C $(BUILD_DIR)
+	@touch $(BUILD_DIR)/grub-$(GRUB_VER)/grub-core/extra_deps.lst
+	@printf "  %-7s %s\n" "MAKE" "grub-$(GRUB_VER) (i386-pc BIOS)"
+	@cd $(BUILD_DIR)/grub-pc && ../grub-$(GRUB_VER)/configure \
+		--host=$(TARGET) --prefix=/usr \
+		--with-platform=pc --target=i386 \
+		--disable-nls --disable-werror --disable-efiemu \
+		--disable-grub-mkfont --disable-grub-mount \
+		BUILD_CC="gcc" $(CROSS_ENV) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/grub-pc -j$(NPROC) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/grub-pc DESTDIR=$(OUT_DIR) install >/dev/null
+	@printf "  %-7s %s\n" "MAKE" "grub-$(GRUB_VER) (x86_64-efi UEFI)"
+	@cd $(BUILD_DIR)/grub-efi && ../grub-$(GRUB_VER)/configure \
+		--host=$(TARGET) --prefix=/usr \
+		--with-platform=efi --target=x86_64 \
+		--disable-nls --disable-werror --disable-efiemu \
+		--disable-grub-mkfont --disable-grub-mount \
+		BUILD_CC="gcc" $(CROSS_ENV) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/grub-efi -j$(NPROC) >/dev/null
+	@$(MAKE) -s -C $(BUILD_DIR)/grub-efi DESTDIR=$(OUT_DIR) install >/dev/null
+	@rm -rf $(BUILD_DIR)/grub-$(GRUB_VER) $(BUILD_DIR)/grub-pc $(BUILD_DIR)/grub-efi
 	@touch $@
 
 clean:

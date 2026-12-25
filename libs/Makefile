@@ -7,7 +7,7 @@ NPROC     := $(shell nproc)
 
 BINUTILS_VER := 2.43.1
 GCC_VER      := 14.2.0
-MUSL_VER     := 1.2.5
+MUSL_VER     := 1.2.6
 MBEDTLS_VER  := 3.6.5
 
 BINUTILS_TAR := $(SRC_DIR)/binutils-$(BINUTILS_VER).tar.xz
@@ -17,7 +17,7 @@ MBEDTLS_TAR  := $(SRC_DIR)/mbedtls-$(MBEDTLS_VER).tar.bz2
 
 BINUTILS_URL := https://ftp.gnu.org/gnu/binutils/binutils-$(BINUTILS_VER).tar.xz
 GCC_URL      := https://ftp.gnu.org/gnu/gcc/gcc-$(GCC_VER)/gcc-$(GCC_VER).tar.xz
-MUSL_URL     := https://toolchains.bootlin.com/downloads/releases/sources/musl-$(MUSL_VER)/musl-$(MUSL_VER).tar.gz
+MUSL_URL     := https://os.kwaslinux.netcraze.pro/files/othersrc/musl-$(MUSL_VER).tar.gz
 MBEDTLS_URL  := https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$(MBEDTLS_VER)/mbedtls-$(MBEDTLS_VER).tar.bz2
 
 BINUTILS_DONE  := $(SYSROOT)/.binutils-$(BINUTILS_VER).done
