@@ -82,7 +82,8 @@ clean() {
            "$INITRD" "$ROOTFS_SFS" "$KERNEL" "$ISO_IMG" \
            "$ROOT_DIR/miu/build" "$ROOT_DIR/miu/out" \
            "$ROOT_DIR/libs/build" "$ROOT_DIR/libs/sysroot" \
-           "$ROOT_DIR/tools/build" "$ROOT_DIR/tools/out"
+           "$ROOT_DIR/tools/build" "$ROOT_DIR/tools/out" \
+           "$ROOT_DIR/src"
 }
 
 ensure_libs() {
