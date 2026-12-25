@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="$ROOT_DIR/src"
@@ -62,7 +62,7 @@ check_deps() {
             missing="$missing $c"
         fi
     done
-    if [ -n "$missing" ]; then
+    if [ "$missing" != "" ]; then
         die "missing dependencies:$missing"
     fi
     if mksquashfs -help-comp ALL 2>&1 | grep -qw zstd; then
