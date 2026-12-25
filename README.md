@@ -2,7 +2,7 @@
 
 **KwasLinux** is an independent Linux distribution for the `x86_64` architecture built around the `musl libc` standard library and a custom userland written from scratch in **C++20**. The system operates in Live mode (SquashFS + OverlayFS) and ships with a complete native development toolchain (`gcc`, `g++`, `binutils`, `make`, `perl`, `bison`, `flex`), allowing it to compile kernels and software directly inside itself.
 
-> 📖 **Русская версия документации доступна в [docs/README_ru.md](docs/README_ru.md).**
+> **Русская версия документации доступна в [docs/README_ru.md](docs/README_ru.md).**
 
 ---
 
