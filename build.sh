@@ -47,20 +47,27 @@ die() {
 }
 
 need_cmd() {
-    [ -x "/usr/bin/$1" ] || [ -x "/bin/$1" ] || [ -x "/usr/sbin/$1" ] || [ -x "/sbin/$1" ] || die "missing dependency: $1"
+    if [ -x "/usr/bin/$1" ] || [ -x "/bin/$1" ] || [ -x "/usr/sbin/$1" ] || [ -x "/sbin/$1" ]; then
+        return 0
+    fi
+    die "missing dependency: $1"
 }
 
 check_deps() {
     local missing=""
     for c in wget tar make gcc g++ cpio gzip mksquashfs; do
-        if [ ! -x "/usr/bin/$c" ] && [ ! -x "/bin/$c" ] && [ ! -x "/usr/sbin/$c" ] && [ ! -x "/sbin/$c" ]; then
+        if [ -x "/usr/bin/$c" ] || [ -x "/bin/$c" ] || [ -x "/usr/sbin/$c" ] || [ -x "/sbin/$c" ]; then
+            :
+        else
             missing="$missing $c"
         fi
     done
     if [ -n "$missing" ]; then
         die "missing dependencies:$missing"
     fi
-    if ! mksquashfs -help-comp ALL 2>&1 | grep -qw zstd; then
+    if mksquashfs -help-comp ALL 2>&1 | grep -qw zstd; then
+        :
+    else
         die "mksquashfs built without zstd support (install squashfs-tools >= 4.4)"
     fi
 }
@@ -85,8 +92,12 @@ setup_toolchain() {
 }
 
 verify_kernel_version() {
-    if [[ ! -f "$LINUX_TAR" ]] && [[ ! -d "$LINUX_BUILD" ]]; then
-        if ! wget -q --spider "$LINUX_URL" 2>/dev/null; then
+    if [ -f "$LINUX_TAR" ] || [ -d "$LINUX_BUILD" ]; then
+        :
+    else
+        if wget -q --spider "$LINUX_URL" 2>/dev/null; then
+            :
+        else
             die "kernel source not found at $LINUX_URL — check LINUX_VER=$LINUX_VER"
         fi
     fi
@@ -140,26 +151,36 @@ ensure_kernel_headers() {
     if is_native_kwaslinux && [[ -f "/usr/include/linux/reboot.h" ]]; then
         return 0
     fi
-    if [[ ! -f "$SYSROOT/include/linux/reboot.h" ]]; then
-        [[ -d "$LINUX_BUILD" ]] || die "kernel sources not unpacked; run './build.sh kernel' first"
-        log_step "HDRS" "linux-$LINUX_VER (UAPI)"
-        mkdir -p "$SYSROOT"
-        make -s -C "$LINUX_BUILD" ARCH=x86_64 INSTALL_HDR_PATH="$SYSROOT" headers_install
+    if [ -f "$SYSROOT/include/linux/reboot.h" ]; then
+        return 0
     fi
 }
 
 build_kernel() {
-    if [[ ! -f "$KERNEL" ]] || [[ "$KERN_CONF" -nt "$KERNEL" ]]; then
+    local need_build=0
+    if [ -f "$KERNEL" ]; then
+        if [ "$KERN_CONF" -nt "$KERNEL" ]; then
+            need_build=1
+        fi
+    else
+        need_build=1
+    fi
+
+    if [ "$need_build" -eq 1 ]; then
         verify_kernel_version
 
-        if [[ ! -f "$LINUX_TAR" ]]; then
+        if [ -f "$LINUX_TAR" ]; then
+            :
+        else
             mkdir -p "$SRC_DIR"
             log_step "WGET" "$(basename "$LINUX_TAR")"
             wget -q --show-progress -O "$LINUX_TAR.tmp" "$LINUX_URL"
             mv "$LINUX_TAR.tmp" "$LINUX_TAR"
         fi
 
-        if [[ ! -d "$LINUX_BUILD" ]]; then
+        if [ -d "$LINUX_BUILD" ]; then
+            :
+        else
             mkdir -p "$ROOT_DIR/linux"
             log_step "TAR" "linux-$LINUX_VER"
             tar -xf "$LINUX_TAR" -C "$ROOT_DIR/linux"
