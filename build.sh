@@ -46,18 +46,27 @@ die() {
     exit 1
 }
 
-need_cmd() {
-    command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
-}
-
 is_native_kwaslinux() {
     [[ -f /lib/ld-musl-x86_64.so.1 && -x /usr/bin/g++ && ! -x "$SYSROOT/bin/x86_64-linux-musl-g++" ]]
+}
+
+has_cmd() {
+    local d
+    local IFS=:
+    for d in ${PATH:-/usr/bin:/bin:/usr/sbin:/sbin}; do
+        [ -x "$d/$1" ] && return 0
+    done
+    return 1
+}
+
+need_cmd() {
+    has_cmd "$1" || die "missing dependency: $1"
 }
 
 check_deps() {
     local missing=""
     for c in wget tar make gcc g++ cpio gzip mksquashfs; do
-        command -v "$c" >/dev/null 2>&1 || missing="$missing $c"
+        has_cmd "$c" || missing="$missing $c"
     done
     if [ -n "$missing" ]; then
         die "missing dependencies:$missing"
