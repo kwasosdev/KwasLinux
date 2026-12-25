@@ -52,15 +52,9 @@ is_native_kwaslinux() {
 
 has_cmd() {
     local d
-    local old_ifs="$IFS"
-    IFS=:
-    for d in ${PATH:-/usr/bin:/bin:/usr/sbin:/sbin}; do
-        if [ -x "$d/$1" ]; then
-            IFS="$old_ifs"
-            return 0
-        fi
+    for d in $(printf '%s' "${PATH:-/usr/bin:/bin:/usr/sbin:/sbin}" | tr ':' ' '); do
+        [ -x "$d/$1" ] && return 0
     done
-    IFS="$old_ifs"
     return 1
 }
 
