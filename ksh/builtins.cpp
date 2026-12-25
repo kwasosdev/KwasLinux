@@ -129,7 +129,8 @@ bool is_builtin(std::string_view cmd) noexcept {
            cmd == "exit" || cmd == "source" || cmd == "." ||
            cmd == "set" || cmd == "shift" || cmd == "true" ||
            cmd == "false" || cmd == ":" || cmd == "[" ||
-           cmd == "test" || cmd == "[[" || cmd == "local";
+           cmd == "test" || cmd == "[[" || cmd == "local" ||
+           cmd == "trap";
 }
 
 int run_builtin(const Command& cmd) {
@@ -297,6 +298,10 @@ int run_builtin(const Command& cmd) {
         return 0;
     }
 
+    if (name == "trap") {
+        return 0;
+    }
+    
     return 0;
 }
 

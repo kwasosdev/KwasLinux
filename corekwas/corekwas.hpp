@@ -29,3 +29,7 @@ int cmd_test(int argc, char** argv);
 int cmd_tr(int argc, char** argv);
 int cmd_true(int argc, char** argv);
 int cmd_uniq(int argc, char** argv);
+int cmd_nproc(int argc, char** argv);
+int cmd_which(int argc, char** argv);
+int cmd_mktemp(int argc, char** argv);
+int cmd_du(int argc, char** argv);

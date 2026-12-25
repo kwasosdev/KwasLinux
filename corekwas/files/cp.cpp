@@ -10,19 +10,23 @@ namespace fs = std::filesystem;
 
 int cmd_cp(int argc, char** argv) {
     bool recursive = false;
+    bool archive = false;
     std::vector<fs::path> paths;
 
     for (int i = 1; i < argc; ++i) {
         std::string_view arg = argv[i];
         if (arg == "-r" || arg == "-R" || arg == "--recursive") {
             recursive = true;
+        } else if (arg == "-a" || arg == "--archive") {
+            recursive = true;
+            archive = true;
         } else {
             paths.emplace_back(arg);
         }
     }
 
     if (paths.size() < 2) {
-        std::fputs("Usage: cp [-r] <source>... <dest>\n", stderr);
+        std::fputs("Usage: cp [-a|-r] <source>... <dest>\n", stderr);
         return 1;
     }
 
@@ -38,6 +42,7 @@ int cmd_cp(int argc, char** argv) {
 
     auto opts = fs::copy_options::overwrite_existing;
     if (recursive) opts |= fs::copy_options::recursive;
+    if (archive) opts |= fs::copy_options::copy_symlinks;
 
     int ret = 0;
     for (const auto& src : paths) {

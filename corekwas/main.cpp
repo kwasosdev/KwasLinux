@@ -41,6 +41,10 @@ constexpr Applet applets[] = {
     {"tr",       cmd_tr},
     {"true",     cmd_true},
     {"uniq",     cmd_uniq},
+    {"nproc",    cmd_nproc},
+    {"which",    cmd_which},
+    {"mktemp",   cmd_mktemp},
+    {"du",       cmd_du},
 };
 
 std::string_view basename_sv(std::string_view path) noexcept {
