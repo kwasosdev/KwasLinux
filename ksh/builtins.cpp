@@ -78,10 +78,9 @@ bool eval_single_cond(const std::vector<std::string>& expr) {
 int eval_test_tokens(const std::vector<std::string>& tokens) {
     if (tokens.empty()) return 1;
 
-    // Разбиваем по && и || (для [[ ... ]]) и -a / -o (для [ ... ])
     std::vector<std::string> cur;
     bool result = false;
-    std::string pending_logic; // "and" или "or"
+    std::string pending_logic;
     bool has_result = false;
     bool negate_next = false;
 
